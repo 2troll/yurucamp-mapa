@@ -8,7 +8,7 @@ import vm from 'node:vm';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = 'https://2troll.github.io/yurucamp-mapa/';
-const WA = '34634193106';
+const WA = '34665777507';
 const ctx = { window: {} }; vm.createContext(ctx);
 vm.runInContext(['campings.js', 'lugares.js', 'i18n/en.js'].map(f => readFileSync(join(RAIZ, f), 'utf8')).join('\n') + ';this.C=CAMPINGS;this.L=LUGARES;this.T=TRAD', ctx);
 const { C: CAMPINGS, L: LUGARES, T: TRAD } = ctx;
