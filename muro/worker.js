@@ -13,7 +13,13 @@ const json = (req, datos, estado = 200) => new Response(JSON.stringify(datos), {
 const limpio = (s, max) => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 // Claves ordenadas de más nueva a más vieja: KV lista por orden alfabético
 // La IP solo se guarda como hash y caduca en 26 h (lo que dice privacidad.html)
-const huella = async ip => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('yc:' + ip)))].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+// HMAC con clave secreta: con un SHA-256 a secas, «autor» (que es público) se podía revertir probando las ~4.000 millones de IPv4
+const huella = async (env, ip) => {
+  const secreto = env.SAL || env.ADMIN;
+  if (!secreto) throw new Error('falta el secreto SAL o ADMIN');
+  const clave = await crypto.subtle.importKey('raw', new TextEncoder().encode('yc-ip:' + secreto), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return [...new Uint8Array(await crypto.subtle.sign('HMAC', clave, new TextEncoder().encode(ip)))].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+};
 const claveDe = (ts, id) => `p:${String(1e13 - ts).padStart(13, '0')}:${id}`;
 
 export default {
@@ -71,8 +77,8 @@ async function conCache(req, ctx, hacer) {
 
 async function publicar(req, env) {
   const ip = req.headers.get('cf-connecting-ip') || 'local', dia = new Date().toISOString().slice(0, 10);
-  if (env.RAFAGA && !(await env.RAFAGA.limit({ key: 'p:' + await huella(ip) })).success) return json(req, { error: 'cupo', codigo: 'rafaga' }, 429);
-  const claveCupo = `q:${dia}:${await huella(ip)}`, usados = +(await env.MURO.get(claveCupo) || 0);
+  if (env.RAFAGA && !(await env.RAFAGA.limit({ key: 'p:' + await huella(env, ip) })).success) return json(req, { error: 'cupo', codigo: 'rafaga' }, 429);
+  const claveCupo = `q:${dia}:${await huella(env, ip)}`, usados = +(await env.MURO.get(claveCupo) || 0);
   if (usados >= POSTS_POR_DIA) return json(req, { error: 'cupo', codigo: 'cupo' }, 429);
   await env.MURO.put(claveCupo, String(usados + 1), { expirationTtl: 60 * 60 * 26 });
   const form = await req.formData(), foto = form.get('foto');
@@ -85,7 +91,7 @@ async function publicar(req, env) {
   const ts = Date.now(), id = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
   // Lo que se lista va en los metadatos de la clave (≤ 1 KB) para no leer cada post por separado
   // autor = huella de la IP: permite «ocultar a esta persona» sin depender del apodo
-  const meta = { id, ts, escena, nombre: limpio(form.get('nombre'), 24), autor: (await huella(ip)).slice(0, 10),
+  const meta = { id, ts, escena, nombre: limpio(form.get('nombre'), 24), autor: (await huella(env, ip)).slice(0, 10),
     texto: limpio(form.get('texto'), 200), verificado: form.get('verificado') === '1' };
   // KV admite 1.024 bytes de metadatos: en japonés 200 caracteres son ~600 bytes
   while (new TextEncoder().encode(JSON.stringify(meta)).length > 1000) meta.texto = meta.texto.slice(0, -10);
@@ -96,7 +102,7 @@ async function publicar(req, env) {
 
 async function denunciar(req, env, id) {
   if (!/^[\w-]{10,40}$/.test(id)) return json(req, { error: 'id no válido' }, 400);
-  const ip = req.headers.get('cf-connecting-ip') || 'local', h = await huella(ip), dia = new Date().toISOString().slice(0, 10);
+  const ip = req.headers.get('cf-connecting-ip') || 'local', h = await huella(env, ip), dia = new Date().toISOString().slice(0, 10);
   const ya = `d:${id}:${h}`, cupo = `dq:${dia}:${h}`;
   // Lecturas primero (baratas); las escrituras (1.000/día gratis) solo para denuncias válidas
   if (env.RAFAGA && !(await env.RAFAGA.limit({ key: 'd:' + h })).success) return json(req, { ok: true });

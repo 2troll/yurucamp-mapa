@@ -195,7 +195,7 @@ const creditos = document.getElementById('creditos-mapa');
 if (creditos) {
   const p = document.createElement('p'); p.className = 'acerca';
   p.innerHTML = `${tr('App de fans no oficial, gratis y sin anuncios. ゆるキャン△ es obra de あfろ / 芳文社; sin relación con los titulares.')}
-    <br><a href="privacidad.html" target="_blank" rel="noopener">${tr('🔒 Privacidad: no se recoge ningún dato')}</a>`;
+    <br><a href="privacidad.html" target="_blank" rel="noopener">🔒 ${tr('Privacidad')}</a>`;
   creditos.after(p);
 }
 

@@ -27,15 +27,15 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Para recrear las escenas del anime con tu cámara y compararlas con la foto real.</string>
+	<string>To take a photo from the same spot as an anime scene and compare them. Photos stay in the album on your phone unless you publish one.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Para elegir una foto tuya y compararla con la escena del anime.</string>
+	<string>To pick one of your photos and compare it with the anime scene.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Para ordenar los campings por cercanía y para que la brújula te diga a cuántos km está el Fuji. Your location is only used on your phone.</string>
+	<string>To sort campsites by distance and show how far away Mt. Fuji is. Your location stays on your phone.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Para grabar tus propios clips de voz para los personajes. Recordings stay on your phone.</string>
+	<string>To record your own voice clips for the characters. Recordings stay on your phone.</string>
 	<key>NSMotionUsageDescription</key>
-	<string>Para la brújula del Fuji y para agitar el teléfono y elegir un camping al azar. Used only on your phone.</string>
+	<string>For the Mt. Fuji compass and for shaking the phone to pick a random campsite. Used only on your phone.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -71,5 +71,7 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>To save the comparison image to your photos when you choose Save Image.</string>
 </dict>
 </plist>

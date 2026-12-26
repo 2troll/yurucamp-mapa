@@ -1,5 +1,7 @@
 # Respuesta a Apple — Guideline 2.1 (Information Needed), 30-9-2026
 
+> 26-12-2026: este borrador es de la 1.2. La 1.3 tiene muro de fotos: usar ~/projects/tiendas-apple/REVISION-APPLE.md.
+
 Envío 6c43362c-2fdf-43f8-b868-4ecac199f19d · versión 1.2 (build 3).
 Pegar en App Store Connect → App Review (responder) **y** en «Notes» de App Review Information.
 
